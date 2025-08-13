@@ -135,7 +135,159 @@ class FormScanner {
     }
 }
 
-// Khởi tạo FormScanner
+// Quản lý cài đặt và API key
+class SettingsManager {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        this.apiKeyInput = document.getElementById('geminiApiKey');
+        this.saveBtn = document.getElementById('saveApiKeyBtn');
+        this.testBtn = document.getElementById('testApiKeyBtn');
+        this.apiStatusDiv = document.getElementById('apiStatus');
+        this.settingsStatusDiv = document.getElementById('settingsStatus');
+
+        this.bindEvents();
+        this.loadSavedApiKey();
+    }
+
+    bindEvents() {
+        this.saveBtn.addEventListener('click', () => this.saveApiKey());
+        this.testBtn.addEventListener('click', () => this.testApiKey());
+    }
+
+    loadSavedApiKey() {
+        const savedApiKey = localStorage.getItem('geminiApiKey');
+        if (savedApiKey) {
+            this.apiKeyInput.value = savedApiKey;
+            this.showApiStatus('API key đã được lưu', 'valid');
+        }
+    }
+
+    saveApiKey() {
+        const apiKey = this.apiKeyInput.value.trim();
+
+        if (!apiKey) {
+            this.showSettingsStatus('Vui lòng nhập API key!', 'error');
+            return;
+        }
+
+        // Lưu vào localStorage
+        localStorage.setItem('geminiApiKey', apiKey);
+
+        this.showSettingsStatus('API key đã được lưu thành công!', 'success');
+        this.showApiStatus('API key đã được lưu', 'valid');
+
+        console.log('💾 API key đã được lưu vào localStorage');
+    }
+
+    async testApiKey() {
+        const apiKey = this.apiKeyInput.value.trim();
+
+        if (!apiKey) {
+            this.showSettingsStatus(
+                'Vui lòng nhập API key trước khi kiểm tra!',
+                'error',
+            );
+            return;
+        }
+
+        this.showSettingsStatus('Đang kiểm tra API key...', 'info');
+
+        try {
+            // Test API key bằng cách gọi một request đơn giản
+            const response = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`,
+            );
+
+            if (response.ok) {
+                this.showSettingsStatus(
+                    'API key hợp lệ! Kết nối thành công.',
+                    'success',
+                );
+                this.showApiStatus('API key hợp lệ', 'valid');
+            } else {
+                throw new Error(
+                    `HTTP ${response.status}: ${response.statusText}`,
+                );
+            }
+        } catch (error) {
+            console.error('❌ Lỗi khi kiểm tra API key:', error);
+            this.showSettingsStatus(
+                `API key không hợp lệ: ${error.message}`,
+                'error',
+            );
+            this.showApiStatus('API key không hợp lệ', 'invalid');
+        }
+    }
+
+    showApiStatus(message, type) {
+        this.apiStatusDiv.textContent = message;
+        this.apiStatusDiv.className = `api-status ${type}`;
+        this.apiStatusDiv.style.display = 'block';
+    }
+
+    showSettingsStatus(message, type = 'info') {
+        this.settingsStatusDiv.textContent = message;
+
+        // Thay đổi màu sắc theo type
+        if (type === 'success') {
+            this.settingsStatusDiv.style.background = 'rgba(76, 175, 80, 0.8)';
+        } else if (type === 'error') {
+            this.settingsStatusDiv.style.background = 'rgba(244, 67, 54, 0.8)';
+        } else {
+            this.settingsStatusDiv.style.background =
+                'rgba(255, 255, 255, 0.1)';
+        }
+    }
+}
+
+// Quản lý tab system
+class TabManager {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        this.tabButtons = document.querySelectorAll('.tab-button');
+        this.tabContents = document.querySelectorAll('.tab-content');
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        this.tabButtons.forEach((button) => {
+            button.addEventListener('click', () =>
+                this.switchTab(button.dataset.tab),
+            );
+        });
+    }
+
+    switchTab(tabName) {
+        // Ẩn tất cả tab content
+        this.tabContents.forEach((content) => {
+            content.classList.remove('active');
+        });
+
+        // Bỏ active tất cả tab buttons
+        this.tabButtons.forEach((button) => {
+            button.classList.remove('active');
+        });
+
+        // Hiển thị tab được chọn
+        const selectedTab = document.getElementById(`${tabName}-tab`);
+        const selectedButton = document.querySelector(
+            `[data-tab="${tabName}"]`,
+        );
+
+        if (selectedTab) selectedTab.classList.add('active');
+        if (selectedButton) selectedButton.classList.add('active');
+    }
+}
+
+// Khởi tạo các class khi DOM load xong
 document.addEventListener('DOMContentLoaded', () => {
     new FormScanner();
+    new SettingsManager();
+    new TabManager();
 });
