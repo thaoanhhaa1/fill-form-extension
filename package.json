@@ -1,33 +1,28 @@
 {
-    "name": "form-auto-fill-extension",
+    "name": "form-scanner-extension",
     "version": "1.0.0",
-    "description": "Chrome extension để tự động điền form với giao diện đẹp",
-    "main": "background.js",
+    "description": "Chrome/Edge extension để quét form và điền dữ liệu ngẫu nhiên chuyên nghiệp",
+    "main": "content.js",
     "scripts": {
-        "build": "echo 'Extension đã sẵn sàng để load vào Chrome'",
-        "test": "echo 'Chạy test extension'",
-        "package": "echo 'Đóng gói extension'"
+        "build": "webpack --mode production",
+        "dev": "webpack --mode development --watch",
+        "test": "echo \"Error: no test specified\" && exit 1"
     },
     "keywords": [
         "chrome-extension",
-        "form-fill",
+        "form-filler",
         "auto-fill",
-        "browser-extension",
-        "javascript"
+        "form-scanner",
+        "browser-extension"
     ],
-    "author": "Your Name",
+    "author": "Form Scanner Team",
     "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/yourusername/form-auto-fill-extension.git"
+    "devDependencies": {
+        "webpack": "^5.89.0",
+        "webpack-cli": "^5.1.4",
+        "copy-webpack-plugin": "^11.0.0"
     },
-    "bugs": {
-        "url": "https://github.com/yourusername/form-auto-fill-extension/issues"
-    },
-    "homepage": "https://github.com/yourusername/form-auto-fill-extension#readme",
-    "engines": {
-        "node": ">=14.0.0"
-    },
-    "devDependencies": {},
-    "dependencies": {}
+    "dependencies": {
+        "@faker-js/faker": "^8.3.1"
+    }
 }
