@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Icons cho Extension</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-preview {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            align-items: center;
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .download-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+
+        .download-btn:hover {
+            background: #45a049;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎨 Tạo Icons cho Form Auto Fill Extension</h1>
+
+        <div class="instructions">
+            <h3>Hướng dẫn:</h3>
+            <ol>
+                <li>Click "Tạo Icons" để tạo các icon cần thiết</li>
+                <li>Click "Tải xuống" để tải từng icon</li>
+                <li>Lưu các icon vào thư mục <code>icons/</code> của extension</li>
+                <li>Đặt tên: <code>icon16.png</code>, <code>icon48.png</code>, <code>icon128.png</code></li>
+            </ol>
+        </div>
+
+        <button class="download-btn" onclick="createAllIcons()">🎨 Tạo Icons</button>
+
+        <div class="icon-preview">
+            <div>
+                <h4>Icon 16x16</h4>
+                <canvas id="canvas16" width="16" height="16"></canvas>
+                <br>
+                <button class="download-btn" onclick="downloadIcon('canvas16', 'icon16.png')">Tải xuống</button>
+            </div>
+
+            <div>
+                <h4>Icon 48x48</h4>
+                <canvas id="canvas48" width="48" height="48"></canvas>
+                <br>
+                <button class="download-btn" onclick="downloadIcon('canvas48', 'icon48.png')">Tải xuống</button>
+            </div>
+
+            <div>
+                <h4>Icon 128x128</h4>
+                <canvas id="canvas128" width="128" height="128"></canvas>
+                <br>
+                <button class="download-btn" onclick="downloadIcon('canvas128', 'icon128.png')">Tải xuống</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>Sau khi tải xuống:</h3>
+            <ol>
+                <li>Tạo thư mục <code>icons</code> trong thư mục extension</li>
+                <li>Copy 3 file icon vào thư mục đó</li>
+                <li>Đổi tên thành: <code>icon16.png</code>, <code>icon48.png</code>, <code>icon128.png</code></li>
+                <li>Load lại extension trong Chrome</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function createIcon(canvasId, size) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+
+            // Xóa canvas
+            ctx.clearRect(0, 0, size, size);
+
+            // Tạo gradient nền
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+
+            // Vẽ nền tròn
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size / 2 - 2, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Vẽ viền trắng
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Vẽ icon form
+            ctx.fillStyle = 'white';
+
+            // Vẽ hình chữ nhật đại diện cho form
+            const formWidth = size * 0.6;
+            const formHeight = size * 0.4;
+            const formX = (size - formWidth) / 2;
+            const formY = (size - formHeight) / 2;
+
+            // Vẽ form background
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fillRect(formX, formY, formWidth, formHeight);
+
+            // Vẽ các dòng input
+            ctx.fillStyle = '#667eea';
+            const lineHeight = formHeight / 4;
+            const lineWidth = formWidth * 0.8;
+            const lineX = formX + (formWidth - lineWidth) / 2;
+
+            for (let i = 0; i < 3; i++) {
+                const lineY = formY + (i + 1) * lineHeight;
+                ctx.fillRect(lineX, lineY, lineWidth, lineHeight * 0.3);
+            }
+
+            // Vẽ nút submit
+            const buttonWidth = formWidth * 0.4;
+            const buttonHeight = lineHeight * 0.8;
+            const buttonX = formX + (formWidth - buttonWidth) / 2;
+            const buttonY = formY + formHeight - buttonHeight - lineHeight * 0.2;
+
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(buttonX, buttonY, buttonWidth, buttonHeight);
+
+            // Vẽ text "F" (Form)
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size * 0.25}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('F', size / 2, size / 2);
+        }
+
+        function createAllIcons() {
+            createIcon('canvas16', 16);
+            createIcon('canvas48', 48);
+            createIcon('canvas128', 128);
+        }
+
+        function downloadIcon(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Tạo icons khi trang load
+        window.onload = function () {
+            createAllIcons();
+        };
+    </script>
+</body>
+
+</html>

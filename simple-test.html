@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Test Form</title>
+</head>
+
+<body>
+    <h1>🧪 Simple Test Form</h1>
+
+    <form id="simpleForm">
+        <input type="text" name="test" placeholder="Test input">
+        <button type="submit">Submit</button>
+    </form>
+
+    <script>
+        console.log('📄 Simple test page loaded');
+        console.log('🔍 Form elements found:', document.querySelectorAll('form').length);
+
+        // Test form submit
+        document.getElementById('simpleForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            console.log('📝 Form submitted');
+        });
+    </script>
+</body>
+
+</html>

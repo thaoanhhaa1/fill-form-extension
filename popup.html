@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Auto Fill</title>
+    <style>
+        body {
+            width: 300px;
+            min-height: 200px;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .status {
+            text-align: center;
+            padding: 12px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🚀 Form Auto Fill</h1>
+        <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;">Lấy thông tin form</p>
+    </div>
+
+    <button class="btn" id="scanFormBtn">🔍 Quét form hiện tại</button>
+    <button class="btn btn-primary" id="fillFormBtn">🎲 Điền dữ liệu ngẫu nhiên</button>
+
+    <div class="status" id="status">
+        Click nút để quét form hoặc điền dữ liệu ngẫu nhiên
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>

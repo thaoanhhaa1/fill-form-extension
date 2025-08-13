@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Test Fill Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .debug-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Simple Test Fill Form</h1>
+
+    <div class="debug-info">
+        <strong>Debug Info:</strong><br>
+        URL: <span id="url"></span><br>
+        Extension: <span id="extension">Checking...</span><br>
+        Forms: <span id="forms">0</span><br>
+        Inputs: <span id="inputs">0</span>
+    </div>
+
+    <form id="testForm">
+        <div class="form-group">
+            <label for="name">Tên:</label>
+            <input type="text" id="name" name="name" placeholder="Nhập tên">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="Nhập email">
+        </div>
+
+        <div class="form-group">
+            <label for="message">Ghi chú:</label>
+            <textarea id="message" name="message" rows="3" placeholder="Nhập ghi chú"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Danh mục:</label>
+            <select id="category" name="category">
+                <option value="">Chọn danh mục</option>
+                <option value="tech">Công nghệ</option>
+                <option value="sports">Thể thao</option>
+            </select>
+        </div>
+
+        <button type="submit">Gửi</button>
+        <button type="reset">Làm mới</button>
+    </form>
+
+    <div style="margin-top: 20px;">
+        <h3>📋 Hướng dẫn test:</h3>
+        <ol>
+            <li>Reload extension trong chrome://extensions/</li>
+            <li>Click icon extension</li>
+            <li>Click "✏️ Điền tên input vào form"</li>
+            <li>Kiểm tra Console (F12) để xem log</li>
+        </ol>
+    </div>
+
+    <script>
+        // Hiển thị thông tin debug
+        document.getElementById('url').textContent = window.location.href;
+        document.getElementById('forms').textContent = document.querySelectorAll('form').length;
+        document.getElementById('inputs').textContent = document.querySelectorAll('input, textarea, select').length;
+
+        // Kiểm tra extension
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            document.getElementById('extension').textContent = '✅ Detected';
+            console.log('🚀 Extension detected!');
+        } else {
+            document.getElementById('extension').textContent = '❌ Not detected';
+            console.log('❌ Extension not detected');
+        }
+
+        // Log khi trang load
+        window.addEventListener('load', function () {
+            console.log('📄 Simple test fill form page loaded');
+            console.log('🔍 Forms found:', document.querySelectorAll('form').length);
+            console.log('📥 Inputs found:', document.querySelectorAll('input, textarea, select').length);
+            console.log('📍 Current URL:', window.location.href);
+        });
+
+        // Test form submit
+        document.getElementById('testForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            console.log('📝 Form submitted');
+            alert('Form đã được submit!');
+        });
+    </script>
+</body>
+
+</html>

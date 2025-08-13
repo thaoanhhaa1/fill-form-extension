@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .debug {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🐛 Debug Test Page</h1>
+
+    <div class="debug">
+        <strong>Debug Info:</strong><br>
+        URL: <span id="url"></span><br>
+        Extension: <span id="extension">Checking...</span><br>
+        Forms: <span id="forms">0</span>
+    </div>
+
+    <form id="testForm">
+        <input type="text" name="test" placeholder="Test input">
+        <button type="submit">Submit</button>
+    </form>
+
+    <button onclick="testExtension()">Test Extension</button>
+    <button onclick="checkForms()">Check Forms</button>
+
+    <script>
+        // Hiển thị thông tin debug
+        document.getElementById('url').textContent = window.location.href;
+        document.getElementById('forms').textContent = document.querySelectorAll('form').length;
+
+        // Kiểm tra extension
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            document.getElementById('extension').textContent = '✅ Detected';
+            console.log('🚀 Extension detected!');
+        } else {
+            document.getElementById('extension').textContent = '❌ Not detected';
+            console.log('❌ Extension not detected');
+        }
+
+        // Test extension
+        function testExtension() {
+            console.log('🧪 Testing extension...');
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                console.log('✅ Chrome APIs available');
+                console.log('✅ Runtime ID:', chrome.runtime.id);
+            } else {
+                console.log('❌ Chrome APIs not available');
+            }
+        }
+
+        // Check forms
+        function checkForms() {
+            console.log('🔍 Checking forms...');
+            const forms = document.querySelectorAll('form');
+            console.log('Forms found:', forms.length);
+            forms.forEach((form, i) => {
+                console.log(`Form ${i + 1}:`, form);
+                console.log('  - ID:', form.id);
+                console.log('  - Action:', form.action);
+                console.log('  - Method:', form.method);
+            });
+        }
+
+        // Log khi trang load
+        window.addEventListener('load', function () {
+            console.log('📄 Page loaded');
+            console.log('🔍 Forms on page:', document.querySelectorAll('form').length);
+            console.log('📍 Current URL:', window.location.href);
+        });
+
+        // Test form submit
+        document.getElementById('testForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            console.log('📝 Form submitted');
+        });
+    </script>
+</body>
+
+</html>

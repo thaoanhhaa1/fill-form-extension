@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Demo Random Data Fill</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+
+        .form-section {
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .form-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .demo-info {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎲 Demo Random Data Fill Extension</h1>
+
+        <div class="instructions">
+            <h3>📋 Hướng dẫn sử dụng:</h3>
+            <ol>
+                <li><strong>Quét form:</strong> Click icon extension → "🔍 Quét form hiện tại" để xem thông tin form
+                </li>
+                <li><strong>Điền dữ liệu ngẫu nhiên:</strong> Click icon extension → "🎲 Điền dữ liệu ngẫu nhiên" để tự
+                    động điền</li>
+                <li><strong>Keyboard shortcuts:</strong> Ctrl+Shift+S (quét), Ctrl+Shift+F (điền)</li>
+                <li><strong>Context menu:</strong> Click chuột phải → chọn action tương ứng</li>
+            </ol>
+        </div>
+
+        <div class="demo-info">
+            <h4>💡 Tính năng mới:</h4>
+            <p>Extension sẽ tự động điền dữ liệu ngẫu nhiên phù hợp với từng loại trường:</p>
+            <ul>
+                <li><strong>Tên:</strong> Nguyễn Văn An, Trần Thị Bình, Lê Hoàng Cường...</li>
+                <li><strong>Email:</strong> user123@gmail.com, test456@yahoo.com...</li>
+                <li><strong>Số điện thoại:</strong> 0901234567, 0912345678...</li>
+                <li><strong>Địa chỉ:</strong> 123 Đường ABC, Quận 1, TP.HCM...</li>
+                <li><strong>Công ty:</strong> Công ty ABC, Tập đoàn XYZ...</li>
+                <li><strong>Chức vụ:</strong> Nhân viên, Quản lý, Giám đốc...</li>
+            </ul>
+        </div>
+
+        <div class="form-section">
+            <h3>👤 Form Thông tin cá nhân</h3>
+            <form id="personalForm">
+                <div class="form-group">
+                    <label for="fullName">Họ và tên:</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="Nhập họ và tên đầy đủ" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" placeholder="Nhập địa chỉ email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Số điện thoại:</label>
+                    <input type="tel" id="phone" name="phone" placeholder="Nhập số điện thoại">
+                </div>
+
+                <div class="form-group">
+                    <label for="birthdate">Ngày sinh:</label>
+                    <input type="date" id="birthdate" name="birthdate">
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Giới tính:</label>
+                    <select id="gender" name="gender">
+                        <option value="">Chọn giới tính</option>
+                        <option value="male">Nam</option>
+                        <option value="female">Nữ</option>
+                        <option value="other">Khác</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Địa chỉ:</label>
+                    <textarea id="address" name="address" rows="3" placeholder="Nhập địa chỉ chi tiết"></textarea>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h3>🏢 Form Thông tin công việc</h3>
+            <form id="workForm">
+                <div class="form-group">
+                    <label for="company">Tên công ty:</label>
+                    <input type="text" id="company" name="company" placeholder="Nhập tên công ty">
+                </div>
+
+                <div class="form-group">
+                    <label for="position">Chức vụ:</label>
+                    <input type="text" id="position" name="position" placeholder="Nhập chức vụ">
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Phòng ban:</label>
+                    <select id="department" name="department">
+                        <option value="">Chọn phòng ban</option>
+                        <option value="it">Công nghệ thông tin</option>
+                        <option value="hr">Nhân sự</option>
+                        <option value="sales">Kinh doanh</option>
+                        <option value="marketing">Marketing</option>
+                        <option value="finance">Tài chính</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience">Kinh nghiệm:</label>
+                    <textarea id="experience" name="experience" rows="3"
+                        placeholder="Mô tả kinh nghiệm làm việc"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="website">Website công ty:</label>
+                    <input type="url" id="website" name="website" placeholder="Nhập website công ty">
+                </div>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h3>🔍 Form Tìm kiếm nâng cao</h3>
+            <form id="searchForm">
+                <div class="form-group">
+                    <label for="searchQuery">Từ khóa tìm kiếm:</label>
+                    <input type="search" id="searchQuery" name="searchQuery" placeholder="Nhập từ khóa cần tìm">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Danh mục:</label>
+                    <select id="category" name="category">
+                        <option value="">Tất cả danh mục</option>
+                        <option value="tech">Công nghệ</option>
+                        <option value="sports">Thể thao</option>
+                        <option value="news">Tin tức</option>
+                        <option value="entertainment">Giải trí</option>
+                        <option value="business">Kinh doanh</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Địa điểm:</label>
+                    <input type="text" id="location" name="location" placeholder="Nhập địa điểm tìm kiếm">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateRange">Khoảng thời gian:</label>
+                    <input type="date" id="dateRange" name="dateRange">
+                </div>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h3>📝 Form Liên hệ & Góp ý</h3>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="contactName">Tên liên hệ:</label>
+                    <input type="text" id="contactName" name="contactName" placeholder="Nhập tên của bạn">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactEmail">Email liên hệ:</label>
+                    <input type="email" id="contactEmail" name="contactEmail" placeholder="Nhập email liên hệ">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Tiêu đề:</label>
+                    <input type="text" id="subject" name="subject" placeholder="Nhập tiêu đề tin nhắn">
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Nội dung:</label>
+                    <textarea id="message" name="message" rows="4" placeholder="Nhập nội dung tin nhắn"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">Mức độ ưu tiên:</label>
+                    <select id="priority" name="priority">
+                        <option value="">Chọn mức độ ưu tiên</option>
+                        <option value="low">Thấp</option>
+                        <option value="medium">Trung bình</option>
+                        <option value="high">Cao</option>
+                        <option value="urgent">Khẩn cấp</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center; color: #666;">
+            <p><strong>🎯 Mục tiêu:</strong> Test extension với nhiều loại form khác nhau</p>
+            <p><strong>💡 Lưu ý:</strong> Mỗi lần click "Điền dữ liệu ngẫu nhiên" sẽ tạo ra dữ liệu khác nhau</p>
+        </div>
+    </div>
+
+    <script>
+        // Xử lý submit form
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const formName = this.id || 'Unknown Form';
+                console.log(`📝 Form "${formName}" đã được submit!`);
+                alert(`Form "${formName}" đã được submit! Kiểm tra Console để xem thông tin.`);
+            });
+        });
+
+        // Log khi trang load
+        window.addEventListener('load', function () {
+            console.log('🎲 Demo Random Data Fill page loaded');
+            console.log('📋 Forms found:', document.querySelectorAll('form').length);
+            console.log('📍 Current URL:', window.location.href);
+
+            // Log thông tin các form
+            document.querySelectorAll('form').forEach((form, index) => {
+                console.log(`Form ${index + 1}:`, form.id);
+                console.log('  - Inputs:', form.querySelectorAll('input').length);
+                console.log('  - Textareas:', form.querySelectorAll('textarea').length);
+                console.log('  - Selects:', form.querySelectorAll('select').length);
+            });
+        });
+    </script>
+</body>
+
+</html>

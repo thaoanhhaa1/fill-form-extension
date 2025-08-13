@@ -1,0 +1,33 @@
+{
+    "name": "form-auto-fill-extension",
+    "version": "1.0.0",
+    "description": "Chrome extension để tự động điền form với giao diện đẹp",
+    "main": "background.js",
+    "scripts": {
+        "build": "echo 'Extension đã sẵn sàng để load vào Chrome'",
+        "test": "echo 'Chạy test extension'",
+        "package": "echo 'Đóng gói extension'"
+    },
+    "keywords": [
+        "chrome-extension",
+        "form-fill",
+        "auto-fill",
+        "browser-extension",
+        "javascript"
+    ],
+    "author": "Your Name",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/yourusername/form-auto-fill-extension.git"
+    },
+    "bugs": {
+        "url": "https://github.com/yourusername/form-auto-fill-extension/issues"
+    },
+    "homepage": "https://github.com/yourusername/form-auto-fill-extension#readme",
+    "engines": {
+        "node": ">=14.0.0"
+    },
+    "devDependencies": {},
+    "dependencies": {}
+}
