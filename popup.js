@@ -7,6 +7,7 @@ class FormScanner {
     init() {
         this.scanBtn = document.getElementById('scanFormBtn');
         this.fillBtn = document.getElementById('fillFormBtn');
+        this.fillWithAIBtn = document.getElementById('fillWithAIBtn');
         this.statusDiv = document.getElementById('status');
         this.bindEvents();
     }
@@ -14,6 +15,7 @@ class FormScanner {
     bindEvents() {
         this.scanBtn.addEventListener('click', () => this.scanCurrentForm());
         this.fillBtn.addEventListener('click', () => this.fillCurrentForm());
+        this.fillWithAIBtn.addEventListener('click', () => this.fillWithAI());
     }
 
     async scanCurrentForm() {
@@ -117,6 +119,67 @@ class FormScanner {
             );
         } catch (error) {
             console.error('❌ Lỗi khi điền form:', error);
+            this.showStatus(`Lỗi: ${error.message}`, 'error');
+        }
+    }
+
+    async fillWithAI() {
+        try {
+            // Kiểm tra xem có API key không
+            const apiKey = localStorage.getItem('geminiApiKey');
+            if (!apiKey) {
+                this.showStatus(
+                    'Vui lòng cài đặt Gemini API key trong tab Cài đặt!',
+                    'error',
+                );
+                return;
+            }
+
+            console.log('🤖 Bắt đầu điền form bằng AI...');
+            this.showStatus('Đang sử dụng AI để điền form...', 'info');
+
+            const [tab] = await chrome.tabs.query({
+                active: true,
+                currentWindow: true,
+            });
+
+            if (!tab) {
+                this.showStatus('Không thể truy cập tab hiện tại!', 'error');
+                return;
+            }
+
+            // Kiểm tra xem content script có sẵn sàng không
+            try {
+                const pingResponse = await chrome.tabs.sendMessage(tab.id, {
+                    action: 'ping',
+                    message: 'Hello from popup!',
+                });
+                console.log('Ping response:', pingResponse);
+            } catch (pingError) {
+                console.log(
+                    'Ping failed, content script not ready:',
+                    pingError.message,
+                );
+                this.showStatus(
+                    'Content script chưa sẵn sàng! Hãy reload trang.',
+                    'error',
+                );
+                return;
+            }
+
+            // Gửi message đến content script để điền form bằng AI
+            const response = await chrome.tabs.sendMessage(tab.id, {
+                action: 'fillWithAI',
+                apiKey: apiKey,
+            });
+
+            console.log('Response từ content script (AI):', response);
+            this.showStatus(
+                'Đã gửi yêu cầu điền form bằng AI! Kiểm tra Console (F12)',
+                'success',
+            );
+        } catch (error) {
+            console.error('❌ Lỗi khi điền form bằng AI:', error);
             this.showStatus(`Lỗi: ${error.message}`, 'error');
         }
     }
