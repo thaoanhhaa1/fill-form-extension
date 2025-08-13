@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "Form Scanner",
+    "name": "Form Auto Fill",
     "version": "1.0.0",
     "description": "Quét form và lấy thông tin các trường",
     "permissions": [
@@ -13,7 +13,7 @@
     "host_permissions": ["<all_urls>", "file://*"],
     "action": {
         "default_popup": "popup.html",
-        "default_title": "Form Scanner"
+        "default_title": "Form Auto Fill"
     },
     "content_scripts": [
         {

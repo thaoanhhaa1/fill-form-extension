@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Form Scanner Extension</title>
+    <title>Test Form Auto Fill Extension</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -68,7 +68,7 @@
 
 <body>
     <div class="container">
-        <h1>🧪 Test Form Scanner Extension</h1>
+        <h1>🧪 Test Form Auto Fill Extension</h1>
 
         <div class="debug-info">
             <strong>Debug Info:</strong><br>
@@ -111,7 +111,7 @@
         </form>
 
         <div style="margin-top: 30px; text-align: center; color: #666;">
-            <p>Form này được tạo để test extension Form Scanner</p>
+            <p>Form này được tạo để test extension Form Auto Fill</p>
             <p>1. Cài đặt extension vào Chrome</p>
             <p>2. Click icon extension → Click "Quét form hiện tại"</p>
             <p>3. Mở Console (F12) để xem kết quả</p>
@@ -125,10 +125,10 @@
         // Kiểm tra extension
         if (typeof chrome !== 'undefined' && chrome.runtime) {
             document.getElementById('extensionStatus').textContent = '✅ Extension được phát hiện!';
-            console.log('🚀 Extension Form Scanner đã được phát hiện!');
+            console.log('🚀 Extension Form Auto Fill đã được phát hiện!');
         } else {
             document.getElementById('extensionStatus').textContent = '❌ Extension không được phát hiện';
-            console.log('❌ Extension Form Scanner không được phát hiện');
+            console.log('❌ Extension Form Auto Fill không được phát hiện');
         }
 
         // Xử lý submit form

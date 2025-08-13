@@ -1,4 +1,4 @@
-# 🚀 Hướng dẫn sử dụng Faker.js trong Form Scanner Extension
+# 🚀 Hướng dẫn sử dụng Faker.js trong Form Auto Fill Extension
 
 ## ✨ **Faker.js là gì?**
 

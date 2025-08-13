@@ -1,6 +1,6 @@
 // Background service worker
 chrome.runtime.onInstalled.addListener(() => {
-    console.log('Form Scanner Extension đã được cài đặt!');
+    console.log('Form Auto Fill Extension đã được cài đặt!');
 
     // Tạo context menu để quét form nhanh
     chrome.contextMenus.create({

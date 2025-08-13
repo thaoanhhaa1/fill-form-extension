@@ -1,4 +1,4 @@
-# 🚀 Form Scanner Extension
+# 🚀 Form Auto Fill Extension
 
 Extension Chrome/Edge để quét form và điền dữ liệu ngẫu nhiên một cách thông minh.
 
