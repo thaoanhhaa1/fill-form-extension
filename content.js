@@ -81,7 +81,7 @@ class FormScanner {
 
                 // Điền các trường input
                 const inputs = form.querySelectorAll(
-                    'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"]',
+                    'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="number"], .ant-input-number-input',
                 );
                 inputs.forEach((input, index) => {
                     const fieldName =
@@ -539,6 +539,23 @@ class FormScanner {
                 return `${year}-${month.toString().padStart(2, '0')}-${day
                     .toString()
                     .padStart(2, '0')}`;
+            case 'number':
+                // Tạo số hợp lý dựa trên tên field
+                if (name.includes('age'))
+                    return (18 + Math.floor(Math.random() * 47)).toString();
+                if (name.includes('quantity') || name.includes('amount'))
+                    return (1 + Math.floor(Math.random() * 99)).toString();
+                if (name.includes('price') || name.includes('cost'))
+                    return (
+                        10000 + Math.floor(Math.random() * 990000)
+                    ).toString();
+                if (name.includes('year'))
+                    return (1980 + Math.floor(Math.random() * 44)).toString(); // 1980-2024
+                if (name.includes('month'))
+                    return (1 + Math.floor(Math.random() * 12)).toString();
+                if (name.includes('day'))
+                    return (1 + Math.floor(Math.random() * 31)).toString();
+                return (1 + Math.floor(Math.random() * 100)).toString(); // Số từ 1-100 mặc định
             case 'textarea':
                 const textareaContent = [
                     'Tôi có nhiều năm kinh nghiệm trong lĩnh vực này và mong muốn được đóng góp vào sự phát triển của công ty.',
@@ -557,6 +574,12 @@ class FormScanner {
                     return (18 + Math.floor(Math.random() * 47)).toString(); // 18-65
                 if (name.includes('salary'))
                     return 15 + Math.floor(Math.random() * 85) + '000000'; // 15-100 triệu
+                if (name.includes('quantity') || name.includes('amount'))
+                    return (1 + Math.floor(Math.random() * 99)).toString(); // 1-100
+                if (name.includes('price') || name.includes('cost'))
+                    return (
+                        10000 + Math.floor(Math.random() * 990000)
+                    ).toString(); // 10,000-1,000,000
                 return `Thông tin ${fieldName}`;
         }
     }
@@ -715,7 +738,7 @@ class FormScanner {
 
                 // Điền các trường input
                 const inputs = form.querySelectorAll(
-                    'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"]',
+                    'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="number"], .ant-input-number-input',
                 );
                 inputs.forEach((input, index) => {
                     const fieldName =
@@ -895,7 +918,7 @@ class FormScanner {
         forms.forEach((form) => {
             // Quét input fields
             const inputs = form.querySelectorAll(
-                'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"]',
+                'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="number"], .ant-input-number-input',
             );
             inputs.forEach((input) => {
                 const name =

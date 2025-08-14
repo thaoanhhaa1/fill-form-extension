@@ -107,7 +107,7 @@ class FormScanner {
 
                 // Điền các trường input
                 const inputs = form.querySelectorAll(
-                    'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="password"]',
+                    'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="password"], input[type="number"], .ant-input-number-input',
                 );
                 inputs.forEach((input, index) => {
                     const fieldName =
@@ -356,6 +356,25 @@ class FormScanner {
                     .int({ min: 10000000, max: 100000000 })
                     .toString();
             }
+            if (name.includes('quantity') || name.includes('amount')) {
+                return this.faker.number.int({ min: 1, max: 99 }).toString();
+            }
+            if (name.includes('price') || name.includes('cost')) {
+                return this.faker.number
+                    .int({ min: 10000, max: 1000000 })
+                    .toString();
+            }
+            if (name.includes('year')) {
+                return this.faker.number
+                    .int({ min: 1980, max: 2024 })
+                    .toString();
+            }
+            if (name.includes('month')) {
+                return this.faker.number.int({ min: 1, max: 12 }).toString();
+            }
+            if (name.includes('day')) {
+                return this.faker.number.int({ min: 1, max: 31 }).toString();
+            }
 
             // Dựa trên loại field
             switch (fieldType) {
@@ -372,6 +391,35 @@ class FormScanner {
                     return this.faker.lorem.paragraph();
                 case 'password':
                     return this.faker.internet.password();
+                case 'number':
+                    // Tạo số hợp lý dựa trên tên field
+                    if (name.includes('age'))
+                        return this.faker.number
+                            .int({ min: 18, max: 80 })
+                            .toString();
+                    if (name.includes('quantity') || name.includes('amount'))
+                        return this.faker.number
+                            .int({ min: 1, max: 99 })
+                            .toString();
+                    if (name.includes('price') || name.includes('cost'))
+                        return this.faker.number
+                            .int({ min: 10000, max: 1000000 })
+                            .toString();
+                    if (name.includes('year'))
+                        return this.faker.number
+                            .int({ min: 1980, max: 2024 })
+                            .toString();
+                    if (name.includes('month'))
+                        return this.faker.number
+                            .int({ min: 1, max: 12 })
+                            .toString();
+                    if (name.includes('day'))
+                        return this.faker.number
+                            .int({ min: 1, max: 31 })
+                            .toString();
+                    return this.faker.number
+                        .int({ min: 1, max: 100 })
+                        .toString(); // Số từ 1-100 mặc định
                 default:
                     return this.faker.lorem.sentence();
             }
@@ -573,6 +621,23 @@ class FormScanner {
                     .padStart(2, '0')}`;
             case 'textarea':
                 return `Đây là nội dung mẫu cho trường ${fieldName}. Bạn có thể thay đổi nội dung này theo ý muốn.`;
+            case 'number':
+                // Tạo số hợp lý dựa trên tên field
+                if (name.includes('age'))
+                    return (18 + Math.floor(Math.random() * 47)).toString();
+                if (name.includes('quantity') || name.includes('amount'))
+                    return (1 + Math.floor(Math.random() * 99)).toString();
+                if (name.includes('price') || name.includes('cost'))
+                    return (
+                        10000 + Math.floor(Math.random() * 990000)
+                    ).toString();
+                if (name.includes('year'))
+                    return (1980 + Math.floor(Math.random() * 44)).toString();
+                if (name.includes('month'))
+                    return (1 + Math.floor(Math.random() * 12)).toString();
+                if (name.includes('day'))
+                    return (1 + Math.floor(Math.random() * 31)).toString();
+                return (1 + Math.floor(Math.random() * 100)).toString(); // Số từ 1-100 mặc định
             default:
                 return `Dữ liệu mẫu cho ${fieldName}`;
         }

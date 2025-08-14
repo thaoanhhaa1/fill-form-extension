@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Input Number Fill</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .note {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #feca57;
+        }
+
+        /* Ant Design style for number input */
+        .ant-input-number-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 4px 11px;
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.85);
+        }
+
+        .ant-input-number-input:focus {
+            border-color: #40a9ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔢 Test Input Number Fill</h1>
+
+        <form id="testForm">
+            <div class="form-group">
+                <label for="quantity">Số lượng (Quantity):</label>
+                <input type="number" id="quantity" name="quantity" placeholder="Nhập số lượng" min="1" max="100">
+            </div>
+
+            <div class="form-group">
+                <label for="price">Giá (Price):</label>
+                <input type="number" id="price" name="price" placeholder="Nhập giá" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="age">Tuổi (Age):</label>
+                <input type="number" id="age" name="age" placeholder="Nhập tuổi" min="18" max="100">
+            </div>
+
+            <div class="form-group">
+                <label for="year">Năm (Year):</label>
+                <input type="number" id="year" name="year" placeholder="Nhập năm" min="1900" max="2024">
+            </div>
+
+            <div class="form-group">
+                <label for="month">Tháng (Month):</label>
+                <input type="number" id="month" name="month" placeholder="Nhập tháng" min="1" max="12">
+            </div>
+
+            <div class="form-group">
+                <label for="day">Ngày (Day):</label>
+                <input type="number" id="day" name="day" placeholder="Nhập ngày" min="1" max="31">
+            </div>
+
+            <!-- Ant Design style input (như trong ví dụ của user) -->
+            <div class="form-group">
+                <label for="Quantity">Số lượng Ant Design:</label>
+                <input autocomplete="off" role="spinbutton" aria-valuemin="0" step="1" placeholder="Nhập" id="Quantity"
+                    aria-required="true" class="ant-input-number-input" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Số tiền (Amount):</label>
+                <input type="number" id="amount" name="amount" placeholder="Nhập số tiền" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="cost">Chi phí (Cost):</label>
+                <input type="number" id="cost" name="cost" placeholder="Nhập chi phí" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="randomNumber">Số ngẫu nhiên:</label>
+                <input type="number" id="randomNumber" name="randomNumber" placeholder="Số bất kỳ">
+            </div>
+
+            <!-- Các input khác để test -->
+            <div class="form-group">
+                <label for="name">Tên:</label>
+                <input type="text" id="name" name="name" placeholder="Nhập tên">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Nhập email">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Số điện thoại:</label>
+                <input type="tel" id="phone" name="phone" placeholder="Nhập số điện thoại">
+            </div>
+
+            <button type="button" onclick="clearForm()">🧹 Xóa tất cả</button>
+            <button type="button" onclick="showValues()">👁️ Hiển thị giá trị</button>
+        </form>
+
+        <div class="note">
+            <h3>📝 Hướng dẫn test:</h3>
+            <ol>
+                <li>Mở extension Fill Form</li>
+                <li>Click nút <strong>"🎲 Điền dữ liệu ngẫu nhiên"</strong></li>
+                <li>Kiểm tra xem các input type="number" và input với class="ant-input-number-input" đã được điền chưa
+                </li>
+                <li>Mở Console (F12) để xem log chi tiết</li>
+            </ol>
+            <p><strong>Kết quả mong đợi:</strong> Tất cả input number sẽ được điền với số phù hợp dựa trên tên field.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function clearForm() {
+            document.getElementById('testForm').reset();
+            console.log('✅ Form đã được xóa');
+        }
+
+        function showValues() {
+            const form = document.getElementById('testForm');
+            const formData = new FormData(form);
+
+            console.log('📋 Giá trị hiện tại của form:');
+            console.log('='.repeat(40));
+
+            // Hiển thị tất cả input values
+            const inputs = form.querySelectorAll('input');
+            inputs.forEach(input => {
+                console.log(`${input.name || input.id}: "${input.value}"`);
+            });
+
+            alert('Kiểm tra Console (F12) để xem chi tiết giá trị form!');
+        }
+
+        // Log khi trang được load
+        console.log('🚀 Trang test input number đã được load');
+        console.log('📍 URL:', window.location.href);
+    </script>
+</body>
+
+</html>
