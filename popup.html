@@ -142,6 +142,29 @@
             background: rgba(255, 255, 255, 0.15);
         }
 
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-group select option {
+            background: #667eea;
+            color: white;
+        }
+
         .api-status {
             padding: 8px 12px;
             border-radius: 6px;
@@ -161,13 +184,202 @@
             border: 1px solid rgba(244, 67, 54, 0.4);
             color: #f44336;
         }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            color: white;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .modal-progress-bar {
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .modal-message {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Custom Select Styles */
+        .custom-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-input {
+            width: 100%;
+            padding: 12px;
+            padding-right: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .custom-select-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .custom-select-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .custom-select-arrow {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 12px;
+            opacity: 0.7;
+            transition: transform 0.3s;
+        }
+
+        .custom-select-wrapper.active .custom-select-arrow {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .custom-options-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #485460;
+            /* Darker than body */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            margin-top: 4px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .custom-options-list.show {
+            display: block;
+        }
+
+        .custom-option {
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .custom-option:last-child {
+            border-bottom: none;
+        }
+
+        .custom-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .custom-option.selected {
+            background: rgba(102, 126, 234, 0.6);
+            font-weight: 500;
+        }
+
+        .custom-option.no-results {
+            padding: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+            text-align: center;
+            cursor: default;
+        }
+
+        /* Scrollbar styling */
+        .custom-options-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-options-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .custom-options-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
     </style>
 </head>
 
 <body>
     <div class="header">
         <h1>🚀 Form Auto Fill</h1>
-        <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;">Lấy thông tin form</p>
+        <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;">Lấy thông tin form - v1.0.2</p>
     </div>
 
     <div class="tab-container">
@@ -177,6 +389,27 @@
 
     <!-- Tab chính -->
     <div class="tab-content active" id="main-tab">
+        <div class="form-group">
+            <label for="mainAiProvider">🤖 AI Provider</label>
+            <select id="mainAiProvider">
+                <option value="gemini">Gemini</option>
+                <option value="openrouter">OpenRouter</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="modelSearchInput">🎯 AI Model</label>
+            <div class="custom-select-wrapper" id="aiModelWrapper">
+                <input type="text" id="modelSearchInput" class="custom-select-input" placeholder="Đang tải models..."
+                    autocomplete="off" disabled>
+                <input type="hidden" id="mainAiModel" value="">
+                <span class="custom-select-arrow">▼</span>
+                <div class="custom-options-list" id="aiModelList">
+                    <!-- Options will be populated here -->
+                </div>
+            </div>
+        </div>
+
         <button class="btn" id="scanFormBtn">🔍 Quét form hiện tại</button>
         <button class="btn btn-primary" id="fillFormBtn">🎲 Điền dữ liệu ngẫu nhiên</button>
         <button class="btn btn-secondary" id="fillWithAIBtn">🤖 Điền dữ liệu bằng AI</button>
@@ -189,8 +422,16 @@
     <!-- Tab cài đặt -->
     <div class="tab-content" id="settings-tab">
         <div class="form-group">
-            <label for="geminiApiKey">🔑 Gemini API Key</label>
-            <input type="password" id="geminiApiKey" placeholder="Nhập API key của bạn..." autocomplete="off">
+            <label for="aiProvider">🤖 AI Provider</label>
+            <select id="aiProvider">
+                <option value="gemini">Gemini</option>
+                <option value="openrouter">OpenRouter</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="apiKey" id="apiKeyLabel">🔑 API Key</label>
+            <input type="password" id="apiKey" placeholder="Nhập API key của bạn..." autocomplete="off">
         </div>
 
         <button class="btn btn-secondary" id="saveApiKeyBtn">💾 Lưu API Key</button>
@@ -200,6 +441,20 @@
 
         <div class="status" id="settingsStatus">
             Cài đặt API key để sử dụng tính năng AI
+        </div>
+    </div>
+
+    <!-- Modal hiển thị tiến trình điền form bằng AI -->
+    <div id="aiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">🤖 Đang điền form bằng AI</div>
+            <div class="modal-body">
+                <div class="modal-progress">
+                    <div class="modal-progress-bar" id="modalProgressBar"></div>
+                </div>
+                <div class="modal-message" id="modalMessage">Đang khởi tạo...</div>
+            </div>
+            <button class="modal-close" id="modalCloseBtn" style="display: none;">Đóng</button>
         </div>
     </div>
 

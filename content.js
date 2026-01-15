@@ -1,43 +1,32 @@
 // Content script để quét form và lấy thông tin các trường
-console.log('🚀 Content script đang được load...');
-
 class FormScanner {
     constructor() {
-        console.log('🔧 FormScanner constructor được gọi');
         this.init();
     }
 
     init() {
-        console.log('🚀 FormScanner content script đã được khởi tạo!');
-        console.log('📍 URL hiện tại:', window.location.href);
-        console.log('📄 Document ready state:', document.readyState);
-
         // Lắng nghe message từ popup
         chrome.runtime.onMessage.addListener(
             (request, sender, sendResponse) => {
-                console.log('📨 Nhận message:', request);
-                console.log('👤 Sender:', sender);
-
                 if (request.action === 'scanForm') {
-                    console.log('✅ Bắt đầu quét form...');
                     this.scanForm();
                     sendResponse({ success: true });
                 } else if (request.action === 'fillForm') {
-                    console.log('✅ Bắt đầu điền form...');
                     this.fillFormWithRandomData();
                     sendResponse({ success: true });
                 } else if (request.action === 'fillWithAI') {
-                    console.log('🤖 Bắt đầu điền form bằng AI...');
-                    this.fillFormWithAI(request.apiKey);
+                    this.fillFormWithAI(
+                        request.provider,
+                        request.model,
+                        request.apiKey,
+                    );
                     sendResponse({ success: true });
                 } else if (request.action === 'ping') {
-                    console.log('🏓 Ping received:', request.message);
                     sendResponse({
                         success: true,
                         message: 'Pong from content script!',
                     });
                 } else {
-                    console.log('❌ Action không được hỗ trợ:', request.action);
                     sendResponse({
                         success: false,
                         error: 'Action không được hỗ trợ',
@@ -47,26 +36,102 @@ class FormScanner {
                 return true; // Giữ connection để async response
             },
         );
+    }
 
-        console.log('👂 Đã đăng ký listener cho messages');
+    // Phát hiện và điền nội dung cho TinyMCE (nếu textarea được TinyMCE thay thế)
+    setFieldValueSmart(field, value) {
+        try {
+            if (!field) return;
 
-        // Không tự động quét form khi load trang
-        // Chỉ quét khi user click nút "🔍 Quét form hiện tại"
+            // Nếu là textarea và có TinyMCE wrap
+            if (field.tagName === 'TEXTAREA') {
+                if (this.setTinyMCEContent(field, value)) {
+                    return;
+                }
+            }
 
-        // Không tự động điền form khi load trang
-        // Chỉ điền khi user click nút "🎲 Điền dữ liệu ngẫu nhiên"
+            // Mặc định: set trực tiếp và phát sự kiện
+            field.value = value;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (e) {
+            try {
+                field.value = value;
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                field.dispatchEvent(new Event('change', { bubbles: true }));
+            } catch (_) {}
+        }
+    }
+
+    // Cố gắng set nội dung vào iframe của TinyMCE (v4/v5+)
+    setTinyMCEContent(textareaEl, html) {
+        try {
+            if (!textareaEl || textareaEl.tagName !== 'TEXTAREA') return false;
+
+            // 1) Thử theo id legacy: <iframe id="<id>_ifr">
+            const id = textareaEl.id || '';
+            let iframe = null;
+            if (id) {
+                iframe = document.getElementById(`${id}_ifr`);
+            }
+
+            // 2) Thử tìm theo khối bao TinyMCE (tox- hoặc mce-)
+            if (!iframe) {
+                const container =
+                    textareaEl.closest('.tox-tinymce, .mce-tinymce') ||
+                    textareaEl.parentElement?.querySelector?.(
+                        '.tox-tinymce, .mce-tinymce',
+                    );
+                if (container) {
+                    iframe = container.querySelector('iframe');
+                }
+            }
+
+            // 3) Fallback: tìm iframe rich text gần nhất
+            if (!iframe) {
+                iframe =
+                    textareaEl.parentElement?.querySelector?.(
+                        'iframe[title*="Rich Text"], .tox-edit-area iframe',
+                    ) || document.querySelector('.tox-edit-area iframe');
+            }
+
+            if (!iframe || !iframe.contentDocument) return false;
+
+            const doc = iframe.contentDocument;
+            const body = doc.body;
+            if (!body) return false;
+
+            // Focus rồi set nội dung HTML
+            body.focus();
+            body.innerHTML = html || '';
+
+            // Kích hoạt các sự kiện để framework bắt được thay đổi
+            body.dispatchEvent(new InputEvent('input', { bubbles: true }));
+            body.dispatchEvent(new Event('change', { bubbles: true }));
+            body.dispatchEvent(
+                new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
+            );
+            body.dispatchEvent(
+                new KeyboardEvent('keyup', { key: ' ', bubbles: true }),
+            );
+
+            // Đồng bộ về textarea ẩn (TinyMCE thường sync ngược, nhưng ta chủ động cập nhật)
+            textareaEl.value = html || '';
+            textareaEl.dispatchEvent(new Event('input', { bubbles: true }));
+            textareaEl.dispatchEvent(new Event('change', { bubbles: true }));
+
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
     // Hàm điền dữ liệu ngẫu nhiên vào form
     fillFormWithRandomData() {
         try {
-            console.log('🎲 Bắt đầu điền dữ liệu ngẫu nhiên vào form...');
-            console.log('='.repeat(50));
-
             const forms = document.querySelectorAll('form');
 
             if (forms.length === 0) {
-                console.log('❌ Không tìm thấy form nào trên trang này!');
                 this.showNotification(
                     'Không có dữ liệu để điền form!',
                     'error',
@@ -77,8 +142,6 @@ class FormScanner {
             let totalFilled = 0;
 
             forms.forEach((form, formIndex) => {
-                console.log(`📝 FORM ${formIndex + 1}:`);
-
                 // Điền các trường input
                 const inputs = form.querySelectorAll(
                     'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="number"], .ant-input-number-input',
@@ -101,11 +164,6 @@ class FormScanner {
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                     input.dispatchEvent(new Event('change', { bubbles: true }));
 
-                    console.log(
-                        `   📥 INPUT ${
-                            index + 1
-                        }: "${fieldName}" → "${randomData}"`,
-                    );
                     totalFilled++;
                 });
 
@@ -122,22 +180,9 @@ class FormScanner {
                         'textarea',
                     );
 
-                    // Điền dữ liệu ngẫu nhiên vào textarea
-                    textarea.value = randomData;
+                    // Điền dữ liệu ngẫu nhiên (hỗ trợ TinyMCE nếu có)
+                    this.setFieldValueSmart(textarea, randomData);
 
-                    // Trigger change event
-                    textarea.dispatchEvent(
-                        new Event('input', { bubbles: true }),
-                    );
-                    textarea.dispatchEvent(
-                        new Event('change', { bubbles: true }),
-                    );
-
-                    console.log(
-                        `   📝 TEXTAREA ${
-                            index + 1
-                        }: "${fieldName}" → "${randomData}"`,
-                    );
                     totalFilled++;
                 });
 
@@ -162,40 +207,16 @@ class FormScanner {
                         select.dispatchEvent(
                             new Event('change', { bubbles: true }),
                         );
-                        console.log(
-                            `   📋 SELECT ${index + 1}: "${fieldName}" → "${
-                                select.options[randomIndex].text
-                            }"`,
-                        );
                     } else if (select.options.length === 1) {
                         // Chọn option duy nhất
                         select.selectedIndex = 0;
                         select.dispatchEvent(
                             new Event('change', { bubbles: true }),
                         );
-                        console.log(
-                            `   📋 SELECT ${index + 1}: "${fieldName}" → "${
-                                select.options[0].text
-                            }"`,
-                        );
-                    } else {
-                        console.log(
-                            `   📋 SELECT ${
-                                index + 1
-                            }: "${fieldName}" → Không có options`,
-                        );
                     }
                     totalFilled++;
                 });
-
-                console.log('─'.repeat(30));
-                console.log('');
             });
-
-            console.log(
-                `✅ Hoàn thành điền form! Đã điền ${totalFilled} trường.`,
-            );
-            console.log('💡 Mở Console (F12) để xem chi tiết');
 
             // Hiển thị thông báo thành công
             this.showNotification(
@@ -586,125 +607,14 @@ class FormScanner {
 
     scanForm() {
         try {
-            console.log('🔍 Bắt đầu quét form...');
-            console.log('='.repeat(50));
-
             const forms = document.querySelectorAll('form');
 
             if (forms.length === 0) {
-                console.log('❌ Không tìm thấy form nào trên trang này!');
                 return;
             }
-
-            console.log(`📋 Tìm thấy ${forms.length} form trên trang:`);
-            console.log('');
-
-            forms.forEach((form, formIndex) => {
-                console.log(`📝 FORM ${formIndex + 1}:`);
-                console.log(`   URL: ${window.location.href}`);
-                console.log(`   Action: ${form.action || 'Không có'}`);
-                console.log(`   Method: ${form.method || 'GET'}`);
-                console.log('');
-
-                // Quét các trường input
-                const inputs = form.querySelectorAll('input');
-                if (inputs.length > 0) {
-                    console.log(`   📥 INPUT FIELDS (${inputs.length}):`);
-                    inputs.forEach((input, index) => {
-                        this.logFieldInfo(input, index + 1, 'input');
-                    });
-                    console.log('');
-                }
-
-                // Quét các trường textarea
-                const textareas = form.querySelectorAll('textarea');
-                if (textareas.length > 0) {
-                    console.log(`   📝 TEXTAREA FIELDS (${textareas.length}):`);
-                    textareas.forEach((textarea, index) => {
-                        this.logFieldInfo(textarea, index + 1, 'textarea');
-                    });
-                    console.log('');
-                }
-
-                // Quét các trường select
-                const selects = form.querySelectorAll('select');
-                if (selects.length > 0) {
-                    console.log(`   📋 SELECT FIELDS (${selects.length}):`);
-                    selects.forEach((select, index) => {
-                        this.logFieldInfo(select, index + 1, 'select');
-                    });
-                    console.log('');
-                }
-
-                // Quét các trường khác
-                const otherFields = form.querySelectorAll(
-                    'button, datalist, fieldset, legend, label',
-                );
-                if (otherFields.length > 0) {
-                    console.log(
-                        `   🔧 OTHER ELEMENTS (${otherFields.length}):`,
-                    );
-                    otherFields.forEach((field, index) => {
-                        this.logFieldInfo(
-                            field,
-                            index + 1,
-                            field.tagName.toLowerCase(),
-                        );
-                    });
-                    console.log('');
-                }
-
-                console.log('─'.repeat(30));
-                console.log('');
-            });
-
-            console.log('✅ Hoàn thành quét form!');
-            console.log('💡 Mở Console (F12) để xem chi tiết');
         } catch (error) {
             console.error('❌ Lỗi khi quét form:', error);
         }
-    }
-
-    logFieldInfo(field, index, type) {
-        const name = field.name || 'Không có';
-        const id = field.id || 'Không có';
-        const type_attr = field.type || 'Không có';
-        const placeholder = field.placeholder || 'Không có';
-        const value = field.value || 'Không có';
-        const required = field.required ? 'Có' : 'Không';
-        const disabled = field.disabled ? 'Có' : 'Không';
-
-        console.log(`      ${index}. ${type.toUpperCase()}:`);
-        console.log(`         Name: "${name}"`);
-        console.log(`         ID: "${id}"`);
-        console.log(`         Type: "${type_attr}"`);
-        console.log(`         Placeholder: "${placeholder}"`);
-        console.log(`         Value: "${value}"`);
-        console.log(`         Required: ${required}`);
-        console.log(`         Disabled: ${disabled}`);
-
-        // Thông tin bổ sung cho select
-        if (type === 'select') {
-            const options = Array.from(field.options);
-            console.log(`         Options: ${options.length} lựa chọn`);
-            options.forEach((option, optIndex) => {
-                console.log(
-                    `            ${optIndex + 1}. "${option.text}" (value: "${
-                        option.value
-                    }")`,
-                );
-            });
-        }
-
-        // Thông tin bổ sung cho label
-        if (type === 'label') {
-            const forAttr = field.getAttribute('for');
-            const text = field.textContent.trim();
-            console.log(`         For: "${forAttr || 'Không có'}"`);
-            console.log(`         Text: "${text}"`);
-        }
-
-        console.log('');
     }
 
     // Hàm tiện ích để tìm kiếm field theo tên
@@ -721,21 +631,15 @@ class FormScanner {
     // Hàm điền tên của input vào chính input đó
     fillFormWithNames() {
         try {
-            console.log('🔍 Bắt đầu điền tên input vào form...');
-            console.log('='.repeat(50));
-
             const forms = document.querySelectorAll('form');
 
             if (forms.length === 0) {
-                console.log('❌ Không tìm thấy form nào trên trang này!');
                 return;
             }
 
             let totalFilled = 0;
 
-            forms.forEach((form, formIndex) => {
-                console.log(`📝 FORM ${formIndex + 1}:`);
-
+            forms.forEach((form) => {
                 // Điền các trường input
                 const inputs = form.querySelectorAll(
                     'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="number"], .ant-input-number-input',
@@ -752,11 +656,6 @@ class FormScanner {
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                     input.dispatchEvent(new Event('change', { bubbles: true }));
 
-                    console.log(
-                        `   📥 INPUT ${
-                            index + 1
-                        }: "${fieldName}" → "${fieldName}"`,
-                    );
                     totalFilled++;
                 });
 
@@ -767,22 +666,9 @@ class FormScanner {
                         textarea.name || textarea.id || `textarea_${index + 1}`;
                     const oldValue = textarea.value;
 
-                    // Điền tên field vào textarea
-                    textarea.value = fieldName;
+                    // Điền tên field (hỗ trợ TinyMCE nếu có)
+                    this.setFieldValueSmart(textarea, fieldName);
 
-                    // Trigger change event
-                    textarea.dispatchEvent(
-                        new Event('input', { bubbles: true }),
-                    );
-                    textarea.dispatchEvent(
-                        new Event('change', { bubbles: true }),
-                    );
-
-                    console.log(
-                        `   📝 TEXTAREA ${
-                            index + 1
-                        }: "${fieldName}" → "${fieldName}"`,
-                    );
                     totalFilled++;
                 });
 
@@ -799,29 +685,10 @@ class FormScanner {
                         select.dispatchEvent(
                             new Event('change', { bubbles: true }),
                         );
-                        console.log(
-                            `   📋 SELECT ${index + 1}: "${fieldName}" → "${
-                                select.options[0].text
-                            }"`,
-                        );
-                    } else {
-                        console.log(
-                            `   📋 SELECT ${
-                                index + 1
-                            }: "${fieldName}" → Không có options`,
-                        );
                     }
                     totalFilled++;
                 });
-
-                console.log('─'.repeat(30));
-                console.log('');
             });
-
-            console.log(
-                `✅ Hoàn thành điền form! Đã điền ${totalFilled} trường.`,
-            );
-            console.log('💡 Mở Console (F12) để xem chi tiết');
 
             // Hiển thị thông báo thành công
             this.showNotification(
@@ -834,72 +701,69 @@ class FormScanner {
         }
     }
 
-    // Hàm điền form bằng AI Gemini
-    async fillFormWithAI(apiKey) {
+    // Hàm điền form bằng AI (Gemini hoặc OpenRouter)
+    async fillFormWithAI(provider, model, apiKey) {
         try {
-            console.log('🤖 Bắt đầu điền form bằng AI Gemini...');
-            console.log('='.repeat(50));
-
             const forms = document.querySelectorAll('form');
 
             if (forms.length === 0) {
-                console.log('❌ Không tìm thấy form nào trên trang này!');
                 this.showNotification('Không có form để điền!', 'error');
                 return;
             }
 
             // Quét form để lấy thông tin các trường
-            const formData = this.scanFormForAI();
+            const formData = await this.scanFormForAI();
 
             if (formData.length === 0) {
-                console.log('❌ Không có trường nào để điền!');
                 this.showNotification('Không có trường nào để điền!', 'error');
                 return;
             }
 
-            console.log('📋 Dữ liệu form để gửi cho AI:', formData);
-
-            // Gọi Gemini API để tạo dữ liệu
-            const aiData = await this.generateDataWithGemini(formData, apiKey);
+            // Gọi AI API để tạo dữ liệu
+            const aiData = await this.generateDataWithAI(
+                formData,
+                provider,
+                model,
+                apiKey,
+            );
 
             if (!aiData || aiData.length === 0) {
-                console.log('❌ Không thể tạo dữ liệu từ AI!');
                 this.showNotification('Không thể tạo dữ liệu từ AI!', 'error');
                 return;
             }
 
             // Điền dữ liệu AI vào form
             let totalFilled = 0;
-            forms.forEach((form, formIndex) => {
-                console.log(`📝 FORM ${formIndex + 1}:`);
-
-                aiData.forEach((fieldData, index) => {
+            for (const form of forms) {
+                for (const fieldData of aiData) {
                     const field = form.querySelector(
                         `[name="${fieldData.name}"], [id="${fieldData.name}"]`,
                     );
-                    if (field && fieldData.value) {
-                        const oldValue = field.value;
-                        field.value = fieldData.value;
+                    if (!field || !fieldData.value) continue;
 
-                        // Trigger change event
-                        field.dispatchEvent(
-                            new Event('input', { bubbles: true }),
-                        );
-                        field.dispatchEvent(
-                            new Event('change', { bubbles: true }),
+                    // Chỉ áp dụng đặc biệt cho Ant Select
+                    const isAntSelect =
+                        field.parentElement &&
+                        field.parentElement.classList &&
+                        field.parentElement.classList.contains(
+                            'ant-select-selection-search',
                         );
 
-                        console.log(
-                            `   🤖 ${fieldData.name}: "${oldValue}" → "${fieldData.value}"`,
+                    if (isAntSelect) {
+                        const ok = await this.selectAntOptionByAria(
+                            field,
+                            fieldData.value,
                         );
-                        totalFilled++;
+                        if (ok) totalFilled++;
+                        continue;
                     }
-                });
-            });
 
-            console.log(
-                `✅ Hoàn thành điền form bằng AI! Đã điền ${totalFilled} trường.`,
-            );
+                    // Mặc định: có hỗ trợ TinyMCE nếu là textarea
+                    this.setFieldValueSmart(field, fieldData.value);
+                    totalFilled++;
+                }
+            }
+
             this.showNotification(
                 `Đã điền ${totalFilled} trường form bằng AI!`,
                 'success',
@@ -911,28 +775,164 @@ class FormScanner {
     }
 
     // Quét form để lấy thông tin cho AI
-    scanFormForAI() {
+    async scanFormForAI() {
         const formData = [];
         const forms = document.querySelectorAll('form');
 
-        forms.forEach((form) => {
+        forms.forEach(async (form) => {
             // Quét input fields
             const inputs = form.querySelectorAll(
                 'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="number"], .ant-input-number-input',
             );
-            inputs.forEach((input) => {
+            inputs.forEach(async (input) => {
+                // Chỉ áp dụng cho Ant Select: parent trực tiếp là ant-select-selection-search
+                const isAntSelectSearchParent =
+                    input.parentElement &&
+                    input.parentElement.classList &&
+                    input.parentElement.classList.contains(
+                        'ant-select-selection-search',
+                    );
+
                 const name =
                     input.name || input.id || `input_${formData.length + 1}`;
                 const type = input.type || 'text';
                 const placeholder = input.placeholder || '';
 
-                formData.push({
-                    name: name,
-                    type: type,
-                    placeholder: placeholder,
-                    required: input.required || false,
-                });
+                if (isAntSelectSearchParent) {
+                    // 1) Mở dropdown chắc chắn
+                    try {
+                        const selector = input
+                            .closest('.ant-select')
+                            ?.querySelector?.('.ant-select-selector');
+                        if (selector) selector.click();
+                        else input.click();
+                        input.focus();
+                        input.dispatchEvent(
+                            new KeyboardEvent('keydown', {
+                                key: 'ArrowDown',
+                                bubbles: true,
+                            }),
+                        );
+                    } catch (e) {}
+
+                    // Chờ dropdown mount vào DOM
+                    await new Promise((resolve) => setTimeout(resolve, 200));
+
+                    // 2) Lấy element list theo aria-controls hoặc theo dropdown đang hiển thị
+                    const inputId = input.id || null;
+                    let options = [];
+                    const ariaControls = input.getAttribute('aria-controls');
+                    let listEl =
+                        (ariaControls &&
+                            document.getElementById(ariaControls)) ||
+                        (inputId && document.getElementById(`${inputId}_list`));
+                    if (!listEl) {
+                        listEl = document.querySelector(
+                            '.ant-select-dropdown:not(.ant-select-dropdown-hidden)',
+                        );
+                    }
+
+                    // 3) Lấy children và đọc aria-label/text
+                    if (listEl) {
+                        const candidates = listEl.querySelectorAll(
+                            '[role="option"], [aria-label]',
+                        );
+                        const nodes = candidates.length
+                            ? Array.from(candidates)
+                            : Array.from(listEl.children);
+                        options = nodes
+                            .map((el) => {
+                                const label =
+                                    el.getAttribute('aria-label') || '';
+                                const contentEl =
+                                    el.querySelector?.(
+                                        '.ant-select-item-option-content',
+                                    ) || el.firstElementChild;
+                                const value = (
+                                    contentEl?.textContent ||
+                                    el.textContent ||
+                                    ''
+                                ).trim();
+                                return { value, label };
+                            })
+                            .filter((o) => !!(o.value || o.label));
+                    }
+
+                    // 1.x) Đóng dropdown sau khi đã thu thập options
+                    try {
+                        const selector = input
+                            .closest('.ant-select')
+                            ?.querySelector?.('.ant-select-selector');
+                        if (selector) selector.click();
+                        else input.click();
+                        // Fallback: ESC, blur, outside click
+                        document.dispatchEvent(
+                            new KeyboardEvent('keydown', {
+                                key: 'Escape',
+                                bubbles: true,
+                            }),
+                        );
+                        document.dispatchEvent(
+                            new KeyboardEvent('keyup', {
+                                key: 'Escape',
+                                bubbles: true,
+                            }),
+                        );
+                        if (
+                            document.activeElement &&
+                            document.activeElement instanceof HTMLElement
+                        ) {
+                            document.activeElement.blur();
+                        }
+                        input.blur && input.blur();
+                        document.body &&
+                            document.body.dispatchEvent &&
+                            document.body.dispatchEvent(
+                                new MouseEvent('mousedown', {
+                                    bubbles: true,
+                                    clientX: 0,
+                                    clientY: 0,
+                                }),
+                            );
+                        document.body &&
+                            document.body.dispatchEvent &&
+                            document.body.dispatchEvent(
+                                new MouseEvent('mouseup', {
+                                    bubbles: true,
+                                    clientX: 0,
+                                    clientY: 0,
+                                }),
+                            );
+                        document.body &&
+                            document.body.dispatchEvent &&
+                            document.body.dispatchEvent(
+                                new MouseEvent('click', {
+                                    bubbles: true,
+                                    clientX: 0,
+                                    clientY: 0,
+                                }),
+                            );
+                    } catch (e) {}
+
+                    // 4) Đưa options vào dữ liệu AI
+                    formData.push({
+                        name: name,
+                        type: 'ant-select',
+                        placeholder: placeholder,
+                        required: input.required || false,
+                        options: options,
+                    });
+                } else {
+                    formData.push({
+                        name: name,
+                        type: type,
+                        placeholder: placeholder,
+                        required: input.required || false,
+                    });
+                }
             });
+
+            await new Promise((resolve) => setTimeout(resolve, 300));
 
             // Quét textarea fields
             const textareas = form.querySelectorAll('textarea');
@@ -952,65 +952,118 @@ class FormScanner {
             });
         });
 
+        await new Promise((resolve) => setTimeout(resolve, 300));
+
         return formData;
     }
 
-    // Gọi Gemini API để tạo dữ liệu
-    async generateDataWithGemini(formFields, apiKey) {
+    // Gọi AI API (Gemini hoặc OpenRouter) để tạo dữ liệu
+    async generateDataWithAI(formFields, provider, model, apiKey) {
         try {
-            console.log('🤖 Đang gọi Gemini API...');
-
             // Tạo prompt cho AI
             const prompt = this.createPromptForAI(formFields);
-            console.log('📝 Prompt cho AI:', prompt);
+            let aiText = '';
 
-            // Gọi Gemini API
-            const response = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        contents: [
-                            {
-                                parts: [
-                                    {
-                                        text: prompt,
-                                    },
-                                ],
-                            },
-                        ],
-                    }),
-                    headers: {
-                        'X-goog-api-key': apiKey,
-                    },
-                },
-            );
+            if (provider === 'gemini') {
+                // Sử dụng model được chọn hoặc default
+                // Gemini API models thường có dạng "gemini-2.0-flash" hoặc "models/gemini-2.0-flash"
+                // Nếu model không có prefix "models/", thêm vào nếu cần thiết, nhưng endpoint v1beta/models/{model}:generateContent
+                // Tuy nhiên, logic cũ dùng hardcode `gemini-2.0-flash:generateContent`
+                // Hãy cố gắng dùng model được truyền vào.
+                // Nếu model chứa "models/", ta dùng nó. Nếu không, ta giả định nó là tên model.
 
-            if (!response.ok) {
-                throw new Error(
-                    `HTTP ${response.status}: ${response.statusText}`,
+                // Xử lý tên model cho Gemini API
+                // API endpoint: https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent
+                let modelName = model || 'gemini-2.0-flash';
+                if (modelName.startsWith('models/')) {
+                    modelName = modelName.replace('models/', '');
+                }
+
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            contents: [
+                                {
+                                    parts: [
+                                        {
+                                            text: prompt,
+                                        },
+                                    ],
+                                },
+                            ],
+                        }),
+                    },
                 );
-            }
 
-            const data = await response.json();
-            console.log('🤖 Response từ Gemini:', data);
+                if (!response.ok) {
+                    throw new Error(
+                        `Gemini API Error ${response.status}: ${response.statusText}`,
+                    );
+                }
 
-            // Parse response và tạo dữ liệu
-            if (
-                data.candidates &&
-                data.candidates[0] &&
-                data.candidates[0].content
-            ) {
-                const aiText = data.candidates[0].content.parts[0].text;
-                return this.parseAIResponse(aiText, formFields);
+                const data = await response.json();
+                if (
+                    data.candidates &&
+                    data.candidates[0] &&
+                    data.candidates[0].content
+                ) {
+                    aiText = data.candidates[0].content.parts[0].text;
+                } else {
+                    throw new Error('Không thể parse response từ Gemini AI');
+                }
+            } else if (provider === 'openrouter') {
+                const response = await fetch(
+                    'https://openrouter.ai/api/v1/chat/completions',
+                    {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json',
+                            // 'HTTP-Referer': 'https://github.com/thaoanhhaa1/fill-form-extension', // Optional
+                            // 'X-Title': 'Fill Form Extension', // Optional
+                        },
+                        body: JSON.stringify({
+                            model: model || 'google/gemini-2.0-flash-001', // Default callback
+                            messages: [
+                                {
+                                    role: 'user',
+                                    content: prompt,
+                                },
+                            ],
+                        }),
+                    },
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `OpenRouter API Error ${response.status}: ${response.statusText}`,
+                    );
+                }
+
+                const data = await response.json();
+                if (
+                    data.choices &&
+                    data.choices[0] &&
+                    data.choices[0].message
+                ) {
+                    aiText = data.choices[0].message.content;
+                } else {
+                    throw new Error(
+                        'Không thể parse response từ OpenRouter AI',
+                    );
+                }
             } else {
-                throw new Error('Không thể parse response từ AI');
+                throw new Error(`Provider không được hỗ trợ: ${provider}`);
             }
+
+            return this.parseAIResponse(aiText, formFields);
         } catch (error) {
-            console.error('❌ Lỗi khi gọi Gemini API:', error);
+            console.error(`❌ Lỗi khi gọi ${provider} API:`, error);
             throw error;
         }
     }
@@ -1051,6 +1104,27 @@ class FormScanner {
             prompt += `- ${field.name} (${field.type})`;
             if (field.placeholder) prompt += ` - Gợi ý: "${field.placeholder}"`;
             if (field.required) prompt += ` [Bắt buộc]`;
+            if (
+                field.type === 'ant-select' &&
+                Array.isArray(field.options) &&
+                field.options.length > 0
+            ) {
+                // In danh sách lựa chọn ở dạng label -> value để AI chọn đúng
+                const optionLines = field.options
+                    .map((o) => {
+                        const label = o && (o.label || o.value);
+                        const value = o && o.value;
+                        return label && value
+                            ? `${label} => ${value}`
+                            : label || value || '';
+                    })
+                    .filter(Boolean)
+                    .join('; ');
+                if (optionLines) {
+                    prompt += ` - Lựa chọn hợp lệ (label => value): ${optionLines}`;
+                }
+                prompt += ` - Trả về đúng value của lựa chọn (không trả về label)`;
+            }
             prompt += `\n`;
         });
 
@@ -1065,12 +1139,255 @@ class FormScanner {
     8. Các thông tin phải nhất quán (VD: sinh viên thì email có thể chứa tên trường, nghề nghiệp là "Sinh viên").
     9. Nếu type là "number" → tạo số hợp lý, không tạo số ngẫu nhiên vô nghĩa.
     10. Nếu có placeholder → dữ liệu phải phù hợp với gợi ý này.
-    
-    Chỉ trả về JSON array, mỗi phần tử dạng:
+    11. Nếu type là "ant-select" → phải chọn một lựa chọn từ danh sách cung cấp và CHỈ TRẢ VỀ GIÁ TRỊ value của lựa chọn đó (không trả về label). 
+    \n    Chỉ trả về JSON array, mỗi phần tử dạng:
     [{"name": "tên_trường", "value": "giá_trị_thực_tế"}]
     Không kèm giải thích hoặc text khác.`;
 
         return prompt;
+    }
+
+    // Chỉ áp dụng cho Ant Select: chọn option bằng aria-label
+    async selectAntOptionByAria(inputEl, targetValue) {
+        if (!inputEl) return false;
+
+        const parentSearch = inputEl.parentElement;
+        if (!parentSearch?.classList?.contains('ant-select-selection-search')) {
+            return false;
+        }
+
+        const normalized = (s) => (s || '').toString().trim().toLowerCase();
+        const targetNorm = normalized(targetValue);
+
+        // 1. Mở dropdown với cách robust hơn
+        const openDropdown = async () => {
+            const selectWrapper = inputEl.closest('.ant-select');
+            const selector = selectWrapper?.querySelector(
+                '.ant-select-selector',
+            );
+
+            // Clear input trước
+            inputEl.value = '';
+
+            // Trigger focus events
+            inputEl.focus();
+            inputEl.dispatchEvent(new FocusEvent('focus', { bubbles: true }));
+
+            // Click vào selector hoặc input
+            if (selector) {
+                selector.click();
+                // Dispatch mousedown/mouseup cho chắc chắn
+                selector.dispatchEvent(
+                    new MouseEvent('mousedown', { bubbles: true }),
+                );
+                selector.dispatchEvent(
+                    new MouseEvent('mouseup', { bubbles: true }),
+                );
+            } else {
+                inputEl.click();
+            }
+
+            // Trigger keyboard event để mở
+            inputEl.dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key: 'ArrowDown',
+                    keyCode: 40,
+                    which: 40,
+                    bubbles: true,
+                    cancelable: true,
+                }),
+            );
+
+            // Đợi dropdown render
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        };
+
+        // 2. Tìm dropdown với nhiều selector
+        const findOpenDropdown = () => {
+            // Thử nhiều cách tìm dropdown
+            const selectors = [
+                '.ant-select-dropdown:not(.ant-select-dropdown-hidden)',
+                '.ant-select-dropdown[style*="opacity: 1"]',
+                '.ant-select-dropdown[style*="display: block"]',
+                'div[role="listbox"]',
+            ];
+
+            for (const selector of selectors) {
+                const dropdown = document.querySelector(selector);
+                if (dropdown && dropdown.offsetParent !== null) {
+                    return dropdown;
+                }
+            }
+            return null;
+        };
+
+        // 3. Mở dropdown và retry nếu cần
+        let retries = 3;
+        let dropdown = null;
+
+        while (retries > 0 && !dropdown) {
+            await openDropdown();
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            dropdown = findOpenDropdown();
+            retries--;
+        }
+
+        if (!dropdown) {
+            console.error('❌ Không thể mở dropdown sau nhiều lần thử');
+            return false;
+        }
+
+        // 4. Helper functions cải tiến
+        const collectOptionNodes = (root) => {
+            const selectors = [
+                '.ant-select-item-option:not(.ant-select-item-option-disabled)',
+                '[role="option"]:not([aria-disabled="true"])',
+                '.rc-virtual-list-holder .ant-select-item',
+            ];
+
+            let nodes = [];
+            for (const selector of selectors) {
+                nodes = [
+                    ...nodes,
+                    ...Array.from(root.querySelectorAll(selector)),
+                ];
+            }
+
+            // Loại bỏ duplicates
+            return [...new Set(nodes)];
+        };
+
+        const getNodeMatchScore = (node) => {
+            // Lấy tất cả text có thể
+            const texts = {
+                dataValue: node.getAttribute('data-value'),
+                title: node.getAttribute('title'),
+                ariaLabel: node.getAttribute('aria-label'),
+                visibleText: node.textContent?.trim(),
+                contentText: node
+                    .querySelector('.ant-select-item-option-content')
+                    ?.textContent?.trim(),
+            };
+
+            // So sánh exact match trước
+            for (const [key, text] of Object.entries(texts)) {
+                if (normalized(text) === targetNorm) {
+                    return 100;
+                }
+            }
+
+            // Sau đó là contains
+            for (const [key, text] of Object.entries(texts)) {
+                if (text && normalized(text).includes(targetNorm)) {
+                    return 50;
+                }
+            }
+
+            return 0;
+        };
+
+        // 5. Tìm option - thử filter trước
+        inputEl.value = targetValue;
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        inputEl.dispatchEvent(
+            new InputEvent('input', {
+                bubbles: true,
+                cancelable: true,
+                inputType: 'insertText',
+                data: targetValue,
+            }),
+        );
+
+        // Đợi filter
+        await new Promise((resolve) => setTimeout(resolve, 300));
+
+        // Refresh dropdown reference
+        dropdown = findOpenDropdown() || dropdown;
+
+        // Tìm best match
+        let nodes = collectOptionNodes(dropdown);
+
+        let best = null;
+        let bestScore = 0;
+
+        for (const node of nodes) {
+            const score = getNodeMatchScore(node);
+            if (score > bestScore) {
+                best = node;
+                bestScore = score;
+            }
+        }
+
+        // 6. Click vào option nếu tìm thấy
+        if (best && bestScore >= 50) {
+            // Scroll into view
+            best.scrollIntoView({ block: 'center', behavior: 'instant' });
+
+            // Hover effect
+            best.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+            best.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            // Click sequence đầy đủ
+            best.dispatchEvent(
+                new MouseEvent('mousedown', {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window,
+                    button: 0,
+                }),
+            );
+
+            best.dispatchEvent(
+                new MouseEvent('mouseup', {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window,
+                    button: 0,
+                }),
+            );
+
+            best.click();
+
+            // Hoặc dùng Enter nếu click không work
+            const optionId = best.getAttribute('id');
+            if (optionId) {
+                inputEl.setAttribute('aria-activedescendant', optionId);
+            }
+
+            inputEl.dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key: 'Enter',
+                    keyCode: 13,
+                    which: 13,
+                    bubbles: true,
+                }),
+            );
+
+            await new Promise((resolve) => setTimeout(resolve, 100));
+
+            // Trigger change events
+            inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+            const selectWrapper = inputEl.closest('.ant-select');
+            if (selectWrapper) {
+                selectWrapper.dispatchEvent(
+                    new Event('change', { bubbles: true }),
+                );
+            }
+
+            return true;
+        }
+
+        // 7. Fallback: chọn option đầu tiên nếu có
+        if (nodes.length > 0) {
+            nodes[0].click();
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            return true;
+        }
+
+        console.error('❌ Không thể select option');
+        return false;
     }
 
     // Parse response từ AI
@@ -1083,9 +1400,6 @@ class FormScanner {
                 return jsonData;
             } else {
                 // Fallback: tạo dữ liệu mẫu
-                console.log(
-                    '⚠️ Không thể parse JSON từ AI, sử dụng dữ liệu mẫu',
-                );
                 return this.createFallbackData(formFields);
             }
         } catch (error) {
@@ -1254,10 +1568,8 @@ class FormScanner {
 }
 
 // Khởi tạo FormScanner
-console.log('🎯 Bắt đầu khởi tạo FormScanner...');
 try {
     new FormScanner();
-    console.log('✅ FormScanner đã được khởi tạo thành công!');
 } catch (error) {
     console.error('❌ Lỗi khi khởi tạo FormScanner:', error);
 }
